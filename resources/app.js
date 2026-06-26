@@ -6,23 +6,37 @@ const nowPlaying = document.getElementById("nowPlaying");
 let files = [];
 let currentIndex = 0;
 
-// ------------------------
+// -------------------------
 // Load folder
-// ------------------------
+// -------------------------
 folderInput.addEventListener("change", (event) => {
-    files = Array.from(event.target.files)
-        .filter(f => f.type.startsWith("video"))
+    const selectedFiles = Array.from(event.target.files);
+
+    files = selectedFiles
+        .filter(file => file.name.toLowerCase().endsWith(".mp4"))
         .sort((a, b) =>
             a.name.localeCompare(b.name, undefined, {
                 numeric: true,
                 sensitivity: "base"
             })
         );
+
+    if (files.length === 0) {
+        alert("No MP4 files found.");
+        return;
+    }
+
+    renderPlaylist();
+
+    const lastIndex = parseInt(localStorage.getItem("lastIndex") || "0");
+    currentIndex = Math.min(lastIndex, files.length - 1);
+
+    playVideo(currentIndex);
 });
 
-// ------------------------
+// -------------------------
 // Play video
-// ------------------------
+// -------------------------
 function playVideo(index) {
     if (!files[index]) return;
 
@@ -32,45 +46,43 @@ function playVideo(index) {
     const url = URL.createObjectURL(file);
 
     videoPlayer.src = url;
-    videoPlayer.play();
 
     nowPlaying.textContent = `Playing: ${file.name}`;
 
     highlightActive();
     saveSession();
 
-    // resume time
+    videoPlayer.play().catch(() => {});
+
+    // resume position
     const savedTime = localStorage.getItem(file.name);
     if (savedTime) {
         videoPlayer.currentTime = parseFloat(savedTime);
     }
 }
 
-// ------------------------
+// -------------------------
 // Auto-next
-// ------------------------
+// -------------------------
 videoPlayer.addEventListener("ended", () => {
-    if (currentIndex + 1 < files.length) {
-        playVideo(currentIndex + 1);
-    }
+    nextEpisode();
 });
 
-// ------------------------
-// Save progress every 5 sec
-// ------------------------
+// -------------------------
+// Save progress
+// -------------------------
 setInterval(() => {
-    if (!videoPlayer.src) return;
+    if (!videoPlayer.src || !files[currentIndex]) return;
 
     const file = files[currentIndex];
-    if (!file) return;
 
     localStorage.setItem(file.name, videoPlayer.currentTime);
-    saveSession();
+    localStorage.setItem("lastIndex", currentIndex);
 }, 5000);
 
-// ------------------------
+// -------------------------
 // Playlist UI
-// ------------------------
+// -------------------------
 function renderPlaylist() {
     playlistEl.innerHTML = "";
 
@@ -89,26 +101,68 @@ function renderPlaylist() {
 }
 
 function highlightActive() {
-    document.querySelectorAll("li").forEach((li, i) => {
+    document.querySelectorAll("#playlist li").forEach((li, i) => {
         li.classList.toggle("active", i === currentIndex);
     });
 }
 
-// ------------------------
-// Save / restore session
-// ------------------------
+// -------------------------
+// Session
+// -------------------------
 function saveSession() {
-    if (!files[currentIndex]) return;
-
     localStorage.setItem("lastIndex", currentIndex);
-    localStorage.setItem("hasSession", "true");
 }
 
-function restoreLastSession() {
-    const hasSession = localStorage.getItem("hasSession");
-    const lastIndex = localStorage.getItem("lastIndex");
+// -------------------------
+// Controls
+// -------------------------
+document.addEventListener("keydown", (event) => {
+    if (event.target.tagName === "INPUT") return;
 
-    if (hasSession && lastIndex !== null) {
-        currentIndex = parseInt(lastIndex);
+    switch (event.key.toLowerCase()) {
+        case "u":
+            skipToEnd();
+            break;
+
+        case "n":
+            nextEpisode();
+            break;
+
+        case "i":
+            previousEpisode();
+            break;
+
+        case "arrowright":
+            skipForward(10);
+            break;
     }
+});
+
+// -------------------------
+// Control functions
+// -------------------------
+function skipToEnd() {
+    if (!videoPlayer.src) return;
+    videoPlayer.currentTime = Math.max(videoPlayer.duration - 0.5, 0);
+}
+
+function nextEpisode() {
+    if (currentIndex + 1 < files.length) {
+        playVideo(currentIndex + 1);
+    }
+}
+
+function previousEpisode() {
+    if (currentIndex - 1 >= 0) {
+        playVideo(currentIndex - 1);
+    }
+}
+
+function skipForward(seconds) {
+    if (!videoPlayer.src) return;
+
+    videoPlayer.currentTime = Math.min(
+        videoPlayer.currentTime + seconds,
+        videoPlayer.duration || Infinity
+    );
 }
