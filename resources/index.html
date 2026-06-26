@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>MyFlix</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="top-bar">
+    <h1>MyFlix</h1>
+
+    <input type="file" id="folderInput" webkitdirectory multiple />
+</div>
+
+<div class="container">
+
+    <div class="player-section">
+        <video id="videoPlayer" controls></video>
+
+        <div id="nowPlaying">No video selected</div>
+    </div>
+
+    <div class="playlist-section">
+        <h2>Playlist</h2>
+        <ul id="playlist"></ul>
+    </div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: white;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background: #000;
+    align-items: center;
+}
+
+.container {
+    display: flex;
+    height: calc(100vh - 60px);
+}
+
+.player-section {
+    flex: 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 20px;
+}
+
+video {
+    width: 100%;
+    max-height: 70vh;
+    background: black;
+}
+
+#nowPlaying {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #aaa;
+}
+
+.playlist-section {
+    flex: 1;
+    background: #1a1a1a;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    padding: 8px;
+    cursor: pointer;
+    border-bottom: 1px solid #333;
+}
+
+li:hover {
+    background: #333;
+}
+
+li.active {
+    background: #555;
+}
